@@ -6,29 +6,20 @@
 #include "header.h"
 
 int main(int argc, char* argv[]) {
-
-    int ret = -1;            /* код возврата; -1 — ошибка по умолчанию */
-
-    int n = 0;
-    int m = 0;
-    double eps = 0.0;
-    int k = 0;
-    const char* filename = NULL;
-
-    double* a = NULL;
-    double* a_orig = NULL;
-    double* d = NULL;
-    double* e = NULL;
-    double* lambda = NULL;
-
-    double res1 = 0.0, res2 = 0.0;
-    double t1 = 0.0, t2 = 0.0;
-    int its = 0, its1 = 0;
-
-    char* endptr = NULL;
+    int ret = -1;
+    int  n, m, k, its, its1;
+    double eps, res1, res2, t1, t2;
+    double *a, *a_orig, *d, *e, *lambda;
+    const char* filename;
+    char* endptr;
     clock_t start, end;
 
-    /* ---------- Разбор аргументов ---------- */
+    n = 0; m = 0; eps = 0.0; k = 0; filename = NULL;
+    res1 = 0.0; res2 = 0.0; t1 = 0.0; t2 = 0.0;
+    its = 0; its1 = 0;
+
+    a = NULL; a_orig = NULL; d = NULL; e = NULL; lambda = NULL;
+
     if (argc < 5) {
         printf("Использование: %s n m eps k [filename]\n", argv[0]);
         goto cleanup;
@@ -66,18 +57,17 @@ int main(int argc, char* argv[]) {
         filename = argv[5];
     }
 
-    /* ---------- Выделение памяти ---------- */
     a      = (double*)malloc((size_t)n * n * sizeof(double));
     a_orig = (double*)malloc((size_t)n * n * sizeof(double));
     d      = (double*)malloc((size_t)n * sizeof(double));
     e      = (double*)malloc((size_t)(n > 1 ? n - 1 : 1) * sizeof(double));
     lambda = (double*)malloc((size_t)n * sizeof(double));
+    
     if (!a || !a_orig || !d || !e || !lambda) {
         printf("Ошибка выделения памяти\n");
         goto cleanup;
     }
 
-    /* ---------- Ввод матрицы ---------- */
     if (k == 0) {
         if (read_matrix_from_file(filename, a, n) != 0) {
             goto cleanup;
@@ -88,16 +78,14 @@ int main(int argc, char* argv[]) {
 
     memcpy(a_orig, a, (size_t)n * n * sizeof(double));
 
-    /* ---------- Вывод исходной матрицы ---------- */
     printf("Исходная матрица:\n");
     print_matrix(a, n, n, m);
 
-    /* ---------- Приведение к трёхдиагональному виду ---------- */
     start = clock();
     to_tridiagonal_rotations(a, d, e, n);
     end = clock();
     t1 = (double)(end - start) / CLOCKS_PER_SEC;
-   /* ---------- Бисекция ---------- */
+
     start = clock();
     if (bisection_all(d, e, n, lambda, eps, &its) != 0) {
         printf("Ошибка в методе бисекции\n");
@@ -108,10 +96,8 @@ int main(int argc, char* argv[]) {
 
     its1 = (n > 0) ? its / n : 0;
 
-    /* ---------- Невязки ---------- */
     compute_residuals(a_orig, n, lambda, &res1, &res2);
 
-    /* ---------- Вывод результатов ---------- */
     printf("Собственные значения:\n");
     print_vector(lambda, n, m);
 
@@ -119,7 +105,7 @@ int main(int argc, char* argv[]) {
            "Iterations1 = %d Elapsed1 = %.2f Elapsed2 = %.2f\n",
            argv[0], res1, res2, its, its1, t1, t2);
 
-    ret = 0;   /* успех */
+    ret = 0;
 
 cleanup:
     free(a);

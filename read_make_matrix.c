@@ -1,19 +1,23 @@
 #include "header.h"
 
-static int max_int(int i, int j) { return (i > j) ? i : j; }
+static int max_int(int i, int j) {
+    return (i > j) ? i : j;
+}
 
 int read_matrix_from_file(const char* filename, double* a, int n) {
-    FILE* f = fopen(filename, "r");
+    FILE* f;
+    int i, j;
+    
+    f = fopen(filename, "r");
     if (f == NULL) {
         printf("Ошибка: не удалось открыть файл %s\n", filename);
         return 1;
     }
-    for (int i = 0; i < n; i++) {
-        for (int j = 0; j < n; j++) {
+    
+    for (i = 0; i < n; i++) {
+        for (j = 0; j < n; j++) {
             if (fscanf(f, "%lf", &a[i * n + j]) != 1) {
-                printf("Ошибка: недостаточно данных или неверный формат "
-                       "в файле %s (строка %d, столбец %d)\n",
-                       filename, i + 1, j + 1);
+                printf("Ошибка: недостаточно данных или неверный формат в файле %s\n", filename);
                 fclose(f);
                 return 1;
             }
@@ -24,9 +28,12 @@ int read_matrix_from_file(const char* filename, double* a, int n) {
 }
 
 void make_matrix(double* a, int n, int k) {
-    for (int i = 0; i < n; i++) {
-        for (int j = 0; j < n; j++) {
-            double val = 0.0;
+    int i, j;
+    double val;
+    
+    for (i = 0; i < n; i++) {
+        for (j = 0; j < n; j++) {
+            val = 0.0;
             switch (k) {
                 case 1:
                     val = (double)(n - max_int(i + 1, j + 1) + 1);
@@ -53,20 +60,26 @@ void make_matrix(double* a, int n, int k) {
     }
 }
 
+
 void print_matrix(const double* a, int rows, int cols, int m) {
-    int r = (rows < m) ? rows : m;
-    int c = (cols < m) ? cols : m;
-    for (int i = 0; i < r; i++) {
-        for (int j = 0; j < c; j++) {
+    int i, j, r, c;
+    
+    r = (rows < m) ? rows : m;
+    c = (cols < m) ? cols : m;
+    
+    for (i = 0; i < r; i++) {
+        for (j = 0; j < c; j++) {
             printf(" %10.3e", a[i * cols + j]);
         }
         printf("\n");
     }
 }
-  
+
 void print_vector(const double* x, int n, int m) {
-    int c = (n < m) ? n : m;
-    for (int j = 0; j < c; j++) {
+    int j, c;
+    
+    c = (n < m) ? n : m;
+    for (j = 0; j < c; j++) {
         printf(" %10.3e", x[j]);
     }
     printf("\n");
